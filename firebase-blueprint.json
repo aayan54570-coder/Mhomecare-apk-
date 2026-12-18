@@ -1,0 +1,304 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer profile and preferences stored per authenticated UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase Auth UID" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "phoneVerified": { "type": "boolean" },
+        "address": { "type": "string" },
+        "city": { "type": "string" },
+        "pincode": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "blocked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["uid", "fullName", "email", "phone", "phoneVerified", "address", "city", "pincode", "language", "blocked", "createdAt", "updatedAt"]
+    },
+    "TechnicianProfile": {
+      "title": "TechnicianProfile",
+      "description": "Technician role profile sharing the same user UID, gated by owner approval and active subscription.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUri": { "type": "string" },
+        "skills": { "type": "array" },
+        "categoryIds": { "type": "array" },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "BLOCKED"] },
+        "online": { "type": "boolean" },
+        "commissionRate": { "type": "number" },
+        "subscriptionPlanId": { "type": "string", "enum": ["NONE", "1_DAY", "1_MONTH", "3_MONTHS", "1_YEAR"] },
+        "subscriptionStatus": { "type": "string", "enum": ["INACTIVE", "ACTIVE", "EXPIRED"] },
+        "subscriptionExpiresAtMs": { "type": "integer" },
+        "lastSubscriptionId": { "type": "string" },
+        "ratingAvg": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "completedJobsCount": { "type": "integer" },
+        "totalEarnings": { "type": "number" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "fullName", "phone", "email", "bio", "photoUri", "skills", "categoryIds",
+        "approvalStatus", "online", "commissionRate", "subscriptionPlanId",
+        "subscriptionStatus", "subscriptionExpiresAtMs", "lastSubscriptionId",
+        "ratingAvg", "ratingCount", "completedJobsCount", "totalEarnings",
+        "currentLat", "currentLng", "createdAt", "updatedAt"
+      ]
+    },
+    "TechnicianSubscription": {
+      "title": "TechnicianSubscription",
+      "description": "Subscription billing transaction for 1 day (299), 1 month (999), 3 months (2500), or 1 year (7500).",
+      "type": "object",
+      "properties": {
+        "techUid": { "type": "string" },
+        "techName": { "type": "string" },
+        "planId": { "type": "string", "enum": ["1_DAY", "1_MONTH", "3_MONTHS", "1_YEAR"] },
+        "planLabel": { "type": "string" },
+        "amountInr": { "type": "number" },
+        "durationDays": { "type": "integer" },
+        "paymentMethod": { "type": "string", "enum": ["UPI", "ONLINE", "CASH", "ADMIN_GRANT"] },
+        "paymentStatus": { "type": "string", "enum": ["PAID", "PENDING", "REFUNDED", "EXPIRED"] },
+        "transactionRef": { "type": "string" },
+        "startsAtMs": { "type": "integer" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "techUid", "techName", "planId", "planLabel", "amountInr", "durationDays",
+        "paymentMethod", "paymentStatus", "transactionRef", "startsAtMs", "expiresAtMs",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Service category managed dynamically by the Owner Admin.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string" },
+        "nameHi": { "type": "string" },
+        "iconKey": { "type": "string" },
+        "active": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nameEn", "nameHi", "iconKey", "active", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Individual bookable service with owner-controlled pricing.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameHi": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "descriptionHi": { "type": "string" },
+        "basePrice": { "type": "number" },
+        "estimatedMinutes": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["categoryId", "nameEn", "nameHi", "descriptionEn", "descriptionHi", "basePrice", "estimatedMinutes", "active", "createdAt", "updatedAt"]
+    },
+    "ServiceBooking": {
+      "title": "ServiceBooking",
+      "description": "End-to-end service booking with live GPS coordinates, billing, spare parts, and review.",
+      "type": "object",
+      "properties": {
+        "customerUid": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerPhone": { "type": "string" },
+        "serviceAddress": { "type": "string" },
+        "customerLat": { "type": "number" },
+        "customerLng": { "type": "number" },
+        "serviceId": { "type": "string" },
+        "serviceName": { "type": "string" },
+        "categoryId": { "type": "string" },
+        "basePrice": { "type": "number" },
+        "problemDescription": { "type": "string" },
+        "problemPhotoUris": { "type": "array" },
+        "scheduledDate": { "type": "string" },
+        "scheduledTimeSlot": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING_ADMIN", "ASSIGNED", "ACCEPTED", "ON_THE_WAY", "ARRIVED", "WORK_STARTED", "WORK_COMPLETED", "CANCELLED"] },
+        "technicianUid": { "type": "string" },
+        "technicianName": { "type": "string" },
+        "technicianPhone": { "type": "string" },
+        "technicianLat": { "type": "number" },
+        "technicianLng": { "type": "number" },
+        "beforePhotoUris": { "type": "array" },
+        "afterPhotoUris": { "type": "array" },
+        "extraServiceCharge": { "type": "number" },
+        "sparePartsSummary": { "type": "string" },
+        "sparePartsTotal": { "type": "number" },
+        "promoCode": { "type": "string" },
+        "discountAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "commissionAmount": { "type": "number" },
+        "technicianNetEarning": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["UNPAID", "CASH", "UPI", "ONLINE"] },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "PAID", "REFUNDED"] },
+        "paymentRef": { "type": "string" },
+        "rating": { "type": "integer" },
+        "reviewText": { "type": "string" },
+        "cancellationReason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "customerUid", "customerName", "customerPhone", "serviceAddress", "customerLat", "customerLng",
+        "serviceId", "serviceName", "categoryId", "basePrice", "problemDescription", "problemPhotoUris",
+        "scheduledDate", "scheduledTimeSlot", "status", "technicianUid", "technicianName", "technicianPhone",
+        "technicianLat", "technicianLng", "beforePhotoUris", "afterPhotoUris", "extraServiceCharge",
+        "sparePartsSummary", "sparePartsTotal", "promoCode", "discountAmount", "totalAmount",
+        "commissionRate", "commissionAmount", "technicianNetEarning", "paymentMethod", "paymentStatus",
+        "paymentRef", "rating", "reviewText", "cancellationReason", "createdAt", "updatedAt"
+      ]
+    },
+    "BookingMessage": {
+      "title": "BookingMessage",
+      "description": "Chat message between customer and assigned technician on a booking.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string", "enum": ["CUSTOMER", "TECHNICIAN", "ADMIN"] },
+        "text": { "type": "string" },
+        "customerUid": { "type": "string" },
+        "technicianUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "senderName", "senderRole", "text", "customerUid", "technicianUid", "createdAt"]
+    },
+    "SparePartItem": {
+      "title": "SparePartItem",
+      "description": "Itemized spare part added to a booking bill.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "unitPrice": { "type": "number" },
+        "totalPrice": { "type": "number" },
+        "customerUid": { "type": "string" },
+        "technicianUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "quantity", "unitPrice", "totalPrice", "customerUid", "technicianUid", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Targeted notification for customer, technician, or owner admin.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "type": { "type": "string", "enum": ["BOOKING", "SUBSCRIPTION", "PAYMENT", "PROMO", "SYSTEM"] },
+        "bookingId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "body", "type", "bookingId", "read", "createdAt"]
+    },
+    "PromoOffer": {
+      "title": "PromoOffer",
+      "description": "Promotional discount offer configured by the Owner Admin.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "titleEn": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "discountPercent": { "type": "integer" },
+        "maxDiscountInr": { "type": "number" },
+        "minOrderInr": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "titleEn", "titleHi", "discountPercent", "maxDiscountInr", "minOrderInr", "active", "createdAt", "updatedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global platform configuration controlled solely by the Owner Admin.",
+      "type": "object",
+      "properties": {
+        "defaultCommissionRate": { "type": "number" },
+        "cancellationFeeInr": { "type": "number" },
+        "allowFreeCancelBeforeAccept": { "type": "boolean" },
+        "cashEnabled": { "type": "boolean" },
+        "upiEnabled": { "type": "boolean" },
+        "onlineEnabled": { "type": "boolean" },
+        "merchantUpiId": { "type": "string" },
+        "supportPhone": { "type": "string" },
+        "wsRelayUrl": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "defaultCommissionRate", "cancellationFeeInr", "allowFreeCancelBeforeAccept",
+        "cashEnabled", "upiEnabled", "onlineEnabled", "merchantUpiId",
+        "supportPhone", "wsRelayUrl", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer profiles isolated per UID."
+    },
+    "/technicians/{techId}": {
+      "schema": { "$ref": "#/entities/TechnicianProfile" },
+      "description": "Technician profiles gated by owner approval and subscription."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/TechnicianSubscription" },
+      "description": "Technician subscription billing records."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "Owner-managed service categories."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Owner-managed services and dynamic prices."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/ServiceBooking" },
+      "description": "Service bookings connecting customer, technician, and owner admin."
+    },
+    "/bookings/{bookingId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/BookingMessage" },
+      "description": "In-booking chat messages between customer and assigned technician."
+    },
+    "/bookings/{bookingId}/parts/{partId}": {
+      "schema": { "$ref": "#/entities/SparePartItem" },
+      "description": "Itemized spare parts added to a booking."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Notifications scoped by recipientUid."
+    },
+    "/promos/{promoId}": {
+      "schema": { "$ref": "#/entities/PromoOffer" },
+      "description": "Promotional discount codes managed by Owner Admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "AMhomecare",
+  "description": "AMhomecare Technician Service Booking Platform with Customer Portal, Technician Jobs & Subscriptions, Live GPS Tracking, and Owner Admin Panel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
